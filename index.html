@@ -1,0 +1,3456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1,
+    maximum-scale=1, user-scalable=no"
+>
+
+<title>Team Jigsaw Challenge</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #2161ed;
+    --primary-dark: #1748b7;
+    --navy: #06264a;
+    --muted: #64748b;
+    --border: #dbeafe;
+    --white: #ffffff;
+}
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--navy);
+    background:
+        radial-gradient(
+            circle at top left,
+            #dbeafe,
+            transparent 38%
+        ),
+        radial-gradient(
+            circle at bottom right,
+            #fff7ed,
+            transparent 38%
+        ),
+        linear-gradient(
+            135deg,
+            #eff6ff,
+            #f8fafc
+        );
+}
+
+button,
+input {
+    font: inherit;
+}
+
+.hide {
+    display: none !important;
+}
+
+.screen {
+    min-height: 100vh;
+    padding: 8px 14px;
+}
+
+.center {
+    display: grid;
+    place-items: center;
+}
+
+.card,
+.panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow:
+        0 14px 38px rgba(16, 42, 67, 0.13);
+}
+
+.card {
+    width: min(540px, 100%);
+    padding: 26px;
+}
+
+.panel {
+    padding: 18px;
+}
+
+.logo {
+    font-size: 52px;
+    text-align: center;
+}
+
+h1,
+h2,
+p {
+    margin-top: 0;
+}
+
+.sub {
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+.field {
+    display: grid;
+    margin: 18px 0;
+    gap: 7px;
+}
+
+.field input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    outline: none;
+}
+
+.field input:focus {
+    border-color: var(--primary);
+    box-shadow:
+        0 0 0 4px rgba(33, 97, 237, 0.12);
+}
+
+.btn {
+    padding: 12px 18px;
+    color: var(--white);
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--primary);
+    border: 0;
+    border-radius: 11px;
+}
+
+.btn:hover {
+    background: var(--primary-dark);
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.full {
+    width: 100%;
+}
+
+.wrap {
+    width: min(1280px, 100%);
+    height: calc(100vh - 16px);
+    margin: auto;
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 50px;
+    margin-bottom: 5px;
+    gap: 12px;
+}
+
+.top h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.top .sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.chip {
+    padding: 6px 10px;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+
+/* Lobby */
+
+.lgrid {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.25fr)
+        minmax(320px, 0.75fr);
+    gap: 18px;
+}
+
+.players-panel {
+    min-height: 335px;
+}
+
+.plist {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fill, minmax(155px, 1fr));
+    max-height: 430px;
+    overflow-y: auto;
+    gap: 8px;
+}
+
+.pi {
+    padding: 10px 12px;
+    overflow: hidden;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.pi.me {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+/*
+The entire statistics area is padded inside
+the right-side white card.
+*/
+
+.stats-panel {
+    display: flex;
+    min-height: 335px;
+    padding: 24px;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+.stats-content {
+    width: 100%;
+    padding: 8px 12px;
+}
+
+.stats-content .count {
+    margin: 0 0 12px;
+    line-height: 1;
+}
+
+.stats-content h2 {
+    margin: 0 0 24px;
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+.stats-content .stats-text {
+    margin: 0 0 22px;
+    line-height: 1.5;
+}
+
+.stats-content .btn {
+    margin-bottom: 16px;
+}
+
+.count {
+    color: var(--primary);
+    font-size: 72px;
+    font-weight: 900;
+}
+
+.warn {
+    width: 100%;
+    padding: 12px;
+    margin: 0;
+    color: #9a3412;
+    line-height: 1.45;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+}
+
+/* Game */
+
+.bar {
+    height: 6px;
+    margin: 2px 0 6px;
+    overflow: hidden;
+    background: #cfe4ff;
+    border-radius: 999px;
+}
+
+.bar i {
+    display: block;
+    width: 0;
+    height: 100%;
+    background:
+        linear-gradient(
+            90deg,
+            var(--primary),
+            #06b6d4
+        );
+    transition: width 0.25s ease;
+}
+
+.game-panel {
+    height: calc(100vh - 79px);
+    padding: 8px 10px 10px;
+    overflow: hidden;
+}
+
+.panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 24px;
+    font-size: 12px;
+    gap: 10px;
+}
+
+.stage {
+    position: relative;
+    width: 100%;
+    height: calc(100% - 28px);
+    overflow: hidden;
+    touch-action: none;
+    background-color: #eef2f7;
+    background-image:
+        linear-gradient(
+            45deg,
+            #ffffff 25%,
+            transparent 25%
+        ),
+        linear-gradient(
+            -45deg,
+            #ffffff 25%,
+            transparent 25%
+        ),
+        linear-gradient(
+            45deg,
+            transparent 75%,
+            #ffffff 75%
+        ),
+        linear-gradient(
+            -45deg,
+            transparent 75%,
+            #ffffff 75%
+        );
+    background-position:
+        0 0,
+        0 10px,
+        10px -10px,
+        -10px 0;
+    background-size: 20px 20px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+}
+
+.frame {
+    position: absolute;
+    background: #dbeafe;
+    border: 2px dashed #60a5fa;
+}
+
+.preview {
+    position: absolute;
+    z-index: 500;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.33);
+}
+
+.preview b {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    padding: 8px 14px;
+    color: var(--white);
+    font-size: 12px;
+    white-space: nowrap;
+    background: rgba(16, 42, 67, 0.9);
+    border-radius: 999px;
+    transform: translateX(-50%);
+}
+
+.piece {
+    position: absolute;
+    z-index: 10;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    transform-origin: center;
+    filter:
+        drop-shadow(
+            0 7px 8px rgba(0, 0, 0, 0.33)
+        )
+        drop-shadow(
+            0 2px 2px rgba(0, 0, 0, 0.3)
+        );
+}
+
+.piece:active {
+    z-index: 200;
+    cursor: grabbing;
+    transform: scale(1.03);
+}
+
+.piece.locked {
+    z-index: 3;
+    cursor: default;
+    pointer-events: none;
+    filter: none;
+    animation: piece-snap 0.22s ease-out;
+}
+
+@keyframes piece-snap {
+    0% {
+        transform: scale(1.12);
+    }
+
+    55% {
+        transform: scale(0.97);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Live player status */
+
+.score-button {
+    cursor: pointer;
+}
+
+.score-button:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.score-count {
+    display: inline-grid;
+    min-width: 19px;
+    height: 19px;
+    margin-left: 4px;
+    padding: 0 5px;
+    color: var(--white);
+    background: var(--primary);
+    border-radius: 999px;
+    place-items: center;
+}
+
+.score-panel {
+    position: fixed;
+    z-index: 2200;
+    top: 58px;
+    right: 14px;
+    width: min(410px, calc(100vw - 28px));
+    max-height: calc(100vh - 72px);
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid #bfdbfe;
+    border-radius: 16px;
+    box-shadow:
+        0 18px 55px rgba(15, 23, 42, 0.28);
+}
+
+.score-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    background:
+        linear-gradient(
+            135deg,
+            #eff6ff,
+            #ffffff
+        );
+    border-bottom: 1px solid #dbeafe;
+    gap: 10px;
+}
+
+.close-score {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    background: var(--white);
+    border: 1px solid #dbeafe;
+    border-radius: 50%;
+}
+
+.score-list {
+    display: grid;
+    max-height: calc(100vh - 140px);
+    padding: 8px;
+    overflow-y: auto;
+    gap: 6px;
+}
+
+.score-item {
+    display: grid;
+    grid-template-columns:
+        34px minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 7px 9px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    gap: 8px;
+}
+
+.score-item.me {
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.score-item.completed {
+    background: #f0fdf4;
+    border-color: #86efac;
+}
+
+.score-rank {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+    font-weight: 800;
+    background: var(--white);
+    border: 1px solid #e2e8f0;
+    border-radius: 50%;
+    place-items: center;
+}
+
+.score-name {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.score-detail {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.score-badge {
+    padding: 5px 8px;
+    color: #1d4ed8;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: #dbeafe;
+    border-radius: 999px;
+}
+
+.score-item.completed .score-badge {
+    color: #166534;
+    background: #dcfce7;
+}
+
+/* Countdown and winners */
+
+.overlay {
+    position: fixed;
+    z-index: 2500;
+    display: grid;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.9);
+    inset: 0;
+    place-items: center;
+}
+
+.overlay-box {
+    width: min(640px, 100%);
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 26px;
+    text-align: center;
+    background: var(--white);
+    border-radius: 22px;
+}
+
+.large-symbol {
+    color: var(--primary);
+    font-size: 82px;
+    font-weight: 900;
+}
+
+.winner-list {
+    display: grid;
+    margin: 16px 0;
+    gap: 9px;
+}
+
+.winner-item {
+    display: grid;
+    grid-template-columns:
+        48px 1fr auto;
+    align-items: center;
+    padding: 11px 14px;
+    text-align: left;
+    border-radius: 12px;
+    gap: 10px;
+}
+
+.winner-item:nth-child(1) {
+    background: #fff7cc;
+    border: 1px solid #facc15;
+}
+
+.winner-item:nth-child(2) {
+    background: #f1f5f9;
+    border: 1px solid #94a3b8;
+}
+
+.winner-item:nth-child(3) {
+    background: #ffedd5;
+    border: 1px solid #fb923c;
+}
+
+.toast {
+    position: fixed;
+    z-index: 3000;
+    bottom: 14px;
+    left: 50%;
+    max-width: calc(100% - 30px);
+    padding: 10px 16px;
+    color: var(--white);
+    text-align: center;
+    background: var(--navy);
+    border-radius: 10px;
+    transform: translateX(-50%);
+}
+
+@media (max-width: 800px) {
+    .wrap {
+        height: auto;
+    }
+
+    .lgrid {
+        grid-template-columns: 1fr;
+    }
+
+    .top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stats-panel {
+        min-height: auto;
+        padding: 18px;
+    }
+
+    .stats-content {
+        padding: 4px;
+    }
+
+    .game-panel {
+        height: auto;
+    }
+
+    .stage {
+        height: 72vh;
+        min-height: 460px;
+    }
+
+    .score-panel {
+        top: 8px;
+        right: 8px;
+        width: calc(100vw - 16px);
+        max-height: calc(100vh - 16px);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<section id="loginScreen" class="screen center">
+    <div class="card">
+
+        <div class="logo">🧩</div>
+
+        <h1 style="text-align:center">
+            Team Jigsaw Challenge
+        </h1>
+
+        <p class="sub" style="text-align:center">
+            Enter your name to join the lobby
+        </p>
+
+        <div class="field">
+            <label for="playerName">
+                <b>Player name</b>
+            </label>
+
+            <input
+                id="playerName"
+                type="text"
+                maxlength="40"
+                placeholder="Enter your full name"
+            >
+        </div>
+
+        <button
+            id="joinButton"
+            class="btn full"
+            type="button"
+        >
+            Join Game
+        </button>
+
+    </div>
+</section>
+
+<section id="lobbyScreen" class="screen hide">
+    <main class="wrap">
+
+        <header class="top">
+
+            <div>
+                <h1>🧩 Game Lobby</h1>
+
+                <p class="sub">
+                    Players can join before the game starts.
+                </p>
+            </div>
+
+            <span
+                id="lobbyPlayerChip"
+                class="chip"
+            ></span>
+
+        </header>
+
+        <div class="lgrid">
+
+            <section class="panel players-panel">
+
+                <h2>Players joined</h2>
+
+                <div
+                    id="playerList"
+                    class="plist"
+                ></div>
+
+            </section>
+
+            <section class="panel stats-panel">
+
+                <div class="stats-content">
+
+                    <div
+                        id="playerCount"
+                        class="count"
+                    >
+                        0
+                    </div>
+
+                    <h2 id="playerCountWord">
+                        Players
+                    </h2>
+
+                    <p class="sub stats-text">
+                        Once everyone has joined, click Start Game.
+                    </p>
+
+                    <button
+                        id="startButton"
+                        class="btn full"
+                        type="button"
+                    >
+                        Start Game
+                    </button>
+
+                    <div
+                        id="localWarning"
+                        class="warn hide"
+                    ></div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+</section>
+
+<section id="gameScreen" class="screen hide">
+    <main class="wrap">
+
+        <header class="top">
+
+            <div>
+                <h1 id="roundHeading">
+                    Round 1 of 5
+                </h1>
+
+                <div
+                    id="puzzleTitle"
+                    class="sub"
+                ></div>
+            </div>
+
+            <div class="chips">
+
+                <span
+                    id="gamePlayerChip"
+                    class="chip"
+                ></span>
+
+                <span
+                    id="timer"
+                    class="chip"
+                >
+                    00:00
+                </span>
+
+                <span
+                    id="pieceCounter"
+                    class="chip"
+                >
+                    0 / 20
+                </span>
+
+                <button
+                    id="scoreButton"
+                    class="chip score-button"
+                    type="button"
+                >
+                    Live Status
+
+                    <span
+                        id="scoreCount"
+                        class="score-count"
+                    >
+                        0
+                    </span>
+                </button>
+
+            </div>
+
+        </header>
+
+        <aside
+            id="scorePanel"
+            class="score-panel hide"
+        >
+            <div class="score-head">
+
+                <div>
+                    <b>Live Player Status</b>
+
+                    <div class="sub">
+                        Current progress of all players
+                    </div>
+                </div>
+
+                <button
+                    id="closeScoreButton"
+                    class="close-score"
+                    type="button"
+                >
+                    ×
+                </button>
+
+            </div>
+
+            <div
+                id="scoreList"
+                class="score-list"
+            ></div>
+
+        </aside>
+
+        <div class="bar">
+            <i id="overallProgress"></i>
+        </div>
+
+        <section class="panel game-panel">
+
+            <div class="panel-head">
+
+                <b>
+                    Arrange the 20 jigsaw pieces
+                </b>
+
+                <span id="roundStatus">
+                    Preview
+                </span>
+
+            </div>
+
+            <div
+                id="puzzleStage"
+                class="stage"
+            ></div>
+
+        </section>
+
+    </main>
+</section>
+
+<div id="countdownOverlay" class="overlay hide">
+    <div class="overlay-box">
+
+        <h2>Game starting</h2>
+
+        <div
+            id="countdownNumber"
+            class="large-symbol"
+        >
+            5
+        </div>
+
+        <p>Get ready...</p>
+
+    </div>
+</div>
+
+<div id="resultOverlay" class="overlay hide">
+    <div class="overlay-box">
+
+        <div class="large-symbol">🏆</div>
+
+        <h1>Congratulations!</h1>
+
+        <p id="resultMessage"></p>
+
+        <div
+            id="winnerList"
+            class="winner-list"
+        ></div>
+
+        <p id="gameEndedMessage"></p>
+
+    </div>
+</div>
+
+<div id="toast" class="toast hide"></div>
+
+<script>
+"use strict";
+
+/*
+Add your Supabase project URL and anon key.
+No external JavaScript library is required.
+*/
+
+const SUPABASE_URL =
+    "PASTE_YOUR_SUPABASE_PROJECT_URL";
+
+const SUPABASE_ANON_KEY =
+    "PASTE_YOUR_SUPABASE_ANON_KEY";
+
+const GAME_ID =
+    "team-jigsaw-2026";
+
+const PUZZLES = [
+    {
+        title:
+            "Multicolored Umbrellas Floating above the Street",
+
+        image:
+            "Multicolored Umbrellas Floating above the Street.png"
+    },
+    {
+        title:
+            "View of Vernazza, Cinque Terre, Italy",
+
+        image:
+            "View of Vernazza, Cinque Terre, Italy.png"
+    },
+    {
+        title:
+            "Colorful Mosaics in a Buddhist Temple, Thailand",
+
+        image:
+            "Colorful Mosaics in a Buddhist Temple, Thailand.png"
+    },
+    {
+        title:
+            "View of Colorful Houses in Cinque Terre, Italy",
+
+        image:
+            "View of Colorful Houses in Cinque Terre, Italy.png"
+    },
+    {
+        title:
+            "View of the Taj Mahal in Agra, India",
+
+        image:
+            "View of the Taj Mahal in Agra, India.png"
+    }
+];
+
+const cloudMode =
+    SUPABASE_URL.startsWith("https://") &&
+    !SUPABASE_URL.includes("PASTE_") &&
+    SUPABASE_ANON_KEY.length > 20;
+
+const API_URL =
+    cloudMode
+        ? SUPABASE_URL.replace(/\/$/, "") +
+          "/rest/v1"
+        : "";
+
+const API_HEADERS = {
+    apikey:
+        SUPABASE_ANON_KEY,
+
+    Authorization:
+        "Bearer " +
+        SUPABASE_ANON_KEY,
+
+    "Content-Type":
+        "application/json"
+};
+
+const $ =
+    id =>
+        document.getElementById(id);
+
+let playerId =
+    localStorage.getItem(
+        "jigsawPlayerId"
+    );
+
+if (!playerId) {
+    playerId =
+        typeof crypto.randomUUID ===
+        "function"
+            ? crypto.randomUUID()
+            : Date.now() +
+              "-" +
+              Math.random();
+
+    localStorage.setItem(
+        "jigsawPlayerId",
+        playerId
+    );
+}
+
+let playerName = "";
+let currentRound = 0;
+let placedPieces = 0;
+let gameStartTime = 0;
+
+let timerInterval = null;
+let lobbyInterval = null;
+let syncInterval = null;
+
+let gameStarted = false;
+let gameActive = true;
+let gameEnded = false;
+let resultSubmitted = false;
+
+let horizontalEdges = [];
+let verticalEdges = [];
+let puzzleLayout = null;
+let audioContext = null;
+let lastProgressUpdate = 0;
+
+async function databaseRequest(
+    endpoint,
+    options = {}
+) {
+    if (!cloudMode) {
+        throw new Error(
+            "Supabase is not configured."
+        );
+    }
+
+    const response =
+        await fetch(
+            API_URL + endpoint,
+            {
+                method:
+                    options.method ||
+                    "GET",
+
+                headers: {
+                    ...API_HEADERS,
+                    ...(options.headers || {})
+                },
+
+                body:
+                    options.body
+                        ? JSON.stringify(
+                            options.body
+                        )
+                        : undefined
+            }
+        );
+
+    if (!response.ok) {
+        throw new Error(
+            await response.text()
+        );
+    }
+
+    const text =
+        await response.text();
+
+    return text
+        ? JSON.parse(text)
+        : null;
+}
+
+function escapeHtml(value) {
+    const element =
+        document.createElement("div");
+
+    element.textContent =
+        value;
+
+    return element.innerHTML;
+}
+
+function showToast(message) {
+    $("toast").textContent =
+        message;
+
+    $("toast").classList.remove(
+        "hide"
+    );
+
+    clearTimeout(
+        showToast.timeout
+    );
+
+    showToast.timeout =
+        setTimeout(
+            function () {
+                $("toast").classList.add(
+                    "hide"
+                );
+            },
+            1500
+        );
+}
+
+function playMatchSound() {
+    try {
+        audioContext =
+            audioContext ||
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+        if (
+            audioContext.state ===
+            "suspended"
+        ) {
+            audioContext.resume();
+        }
+
+        const now =
+            audioContext.currentTime;
+
+        const oscillator =
+            audioContext.createOscillator();
+
+        const gain =
+            audioContext.createGain();
+
+        oscillator.frequency
+            .setValueAtTime(
+                620,
+                now
+            );
+
+        oscillator.frequency
+            .exponentialRampToValueAtTime(
+                840,
+                now + 0.08
+            );
+
+        gain.gain.setValueAtTime(
+            0.0001,
+            now
+        );
+
+        gain.gain
+            .exponentialRampToValueAtTime(
+                0.16,
+                now + 0.01
+            );
+
+        gain.gain
+            .exponentialRampToValueAtTime(
+                0.0001,
+                now + 0.12
+            );
+
+        oscillator.connect(gain);
+
+        gain.connect(
+            audioContext.destination
+        );
+
+        oscillator.start(now);
+        oscillator.stop(now + 0.13);
+
+    } catch (error) {
+        console.log(
+            "Sound unavailable."
+        );
+    }
+}
+
+$("joinButton").onclick =
+    joinLobby;
+
+$("playerName").onkeydown =
+    function (event) {
+        if (event.key === "Enter") {
+            joinLobby();
+        }
+    };
+
+$("startButton").onclick =
+    startGameForEveryone;
+
+$("scoreButton").onclick =
+    function () {
+        $("scorePanel").classList.toggle(
+            "hide"
+        );
+
+        refreshLiveScores();
+    };
+
+$("closeScoreButton").onclick =
+    function () {
+        $("scorePanel").classList.add(
+            "hide"
+        );
+    };
+
+async function joinLobby() {
+    playerName =
+        $("playerName")
+            .value
+            .trim();
+
+    if (!playerName) {
+        showToast(
+            "Enter your name"
+        );
+
+        return;
+    }
+
+    $("lobbyPlayerChip").textContent =
+        "Player: " +
+        playerName;
+
+    $("gamePlayerChip").textContent =
+        "Player: " +
+        playerName;
+
+    $("loginScreen").classList.add(
+        "hide"
+    );
+
+    $("lobbyScreen").classList.remove(
+        "hide"
+    );
+
+    if (!cloudMode) {
+        $("localWarning").textContent =
+            "Local mode. Add Supabase settings for multiplayer.";
+
+        $("localWarning").classList.remove(
+            "hide"
+        );
+
+        renderLobbyPlayers([
+            {
+                player_id:
+                    playerId,
+
+                name:
+                    playerName
+            }
+        ]);
+
+        return;
+    }
+
+    try {
+        await databaseRequest(
+            "/jigsaw_games" +
+            "?on_conflict=game_id",
+            {
+                method:
+                    "POST",
+
+                headers: {
+                    Prefer:
+                        "resolution=ignore-duplicates"
+                },
+
+                body: {
+                    game_id:
+                        GAME_ID,
+
+                    status:
+                        "waiting"
+                }
+            }
+        );
+
+        await databaseRequest(
+            "/jigsaw_players" +
+            "?on_conflict=game_id,player_id",
+            {
+                method:
+                    "POST",
+
+                headers: {
+                    Prefer:
+                        "resolution=merge-duplicates"
+                },
+
+                body: {
+                    game_id:
+                        GAME_ID,
+
+                    player_id:
+                        playerId,
+
+                    name:
+                        playerName,
+
+                    current_round:
+                        1,
+
+                    completed_rounds:
+                        0,
+
+                    pieces_placed:
+                        0,
+
+                    game_completed:
+                        false,
+
+                    last_seen:
+                        new Date()
+                            .toISOString()
+                }
+            }
+        );
+
+        await refreshLobby();
+
+        startSynchronization();
+
+    } catch (error) {
+        showToast(
+            "Unable to join the lobby"
+        );
+
+        console.error(error);
+    }
+}
+
+async function refreshLobby() {
+    if (!cloudMode) {
+        return;
+    }
+
+    try {
+        const players =
+            await databaseRequest(
+                "/jigsaw_players" +
+                "?game_id=eq." +
+                encodeURIComponent(
+                    GAME_ID
+                ) +
+                "&select=player_id,name,joined_at" +
+                "&order=joined_at.asc"
+            );
+
+        renderLobbyPlayers(
+            players || []
+        );
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+function renderLobbyPlayers(players) {
+    $("playerList").innerHTML =
+        players
+            .map(
+                function (
+                    player,
+                    index
+                ) {
+                    const isCurrent =
+                        player.player_id ===
+                        playerId;
+
+                    return (
+                        '<div class="pi ' +
+                        (
+                            isCurrent
+                                ? "me"
+                                : ""
+                        ) +
+                        '">' +
+                        (index + 1) +
+                        ". " +
+                        escapeHtml(
+                            player.name
+                        ) +
+                        (
+                            isCurrent
+                                ? " ✓"
+                                : ""
+                        ) +
+                        "</div>"
+                    );
+                }
+            )
+            .join("");
+
+    $("playerCount").textContent =
+        players.length;
+
+    $("playerCountWord").textContent =
+        players.length === 1
+            ? "Player"
+            : "Players";
+}
+
+function startSynchronization() {
+    clearInterval(
+        lobbyInterval
+    );
+
+    clearInterval(
+        syncInterval
+    );
+
+    lobbyInterval =
+        setInterval(
+            refreshLobby,
+            1500
+        );
+
+    syncInterval =
+        setInterval(
+            async function () {
+                await checkGameStatus();
+                await refreshLiveScores();
+                await checkWinnerStatus();
+            },
+            1000
+        );
+}
+
+async function startGameForEveryone() {
+    if (!cloudMode) {
+        beginCountdown(
+            Date.now() + 3000
+        );
+
+        return;
+    }
+
+    $("startButton").disabled =
+        true;
+
+    try {
+        const startTimestamp =
+            new Date(
+                Date.now() + 5000
+            ).toISOString();
+
+        await databaseRequest(
+            "/jigsaw_games" +
+            "?game_id=eq." +
+            encodeURIComponent(
+                GAME_ID
+            ),
+            {
+                method:
+                    "PATCH",
+
+                headers: {
+                    Prefer:
+                        "return=minimal"
+                },
+
+                body: {
+                    status:
+                        "started",
+
+                    started_at:
+                        startTimestamp,
+
+                    finished_at:
+                        null
+                }
+            }
+        );
+
+        beginCountdown(
+            new Date(
+                startTimestamp
+            ).getTime()
+        );
+
+    } catch (error) {
+        $("startButton").disabled =
+            false;
+
+        showToast(
+            "Unable to start the game"
+        );
+    }
+}
+
+async function checkGameStatus() {
+    if (
+        !cloudMode ||
+        gameEnded
+    ) {
+        return;
+    }
+
+    try {
+        const records =
+            await databaseRequest(
+                "/jigsaw_games" +
+                "?game_id=eq." +
+                encodeURIComponent(
+                    GAME_ID
+                ) +
+                "&select=*"
+            );
+
+        const gameRecord =
+            records &&
+            records.length
+                ? records[0]
+                : null;
+
+        if (!gameRecord) {
+            return;
+        }
+
+        if (
+            gameRecord.status ===
+            "finished"
+        ) {
+            await stopGameForEveryone();
+
+            return;
+        }
+
+        if (
+            gameRecord.status ===
+                "started" &&
+            gameRecord.started_at
+        ) {
+            beginCountdown(
+                new Date(
+                    gameRecord.started_at
+                ).getTime()
+            );
+        }
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+function beginCountdown(timestamp) {
+    if (
+        gameStarted ||
+        gameEnded
+    ) {
+        return;
+    }
+
+    gameStarted = true;
+
+    $("countdownOverlay")
+        .classList
+        .remove("hide");
+
+    const countdownInterval =
+        setInterval(
+            function () {
+                const remaining =
+                    timestamp -
+                    Date.now();
+
+                const seconds =
+                    Math.max(
+                        0,
+                        Math.ceil(
+                            remaining /
+                            1000
+                        )
+                    );
+
+                $("countdownNumber")
+                    .textContent =
+                    seconds ||
+                    "GO!";
+
+                if (remaining <= 0) {
+                    clearInterval(
+                        countdownInterval
+                    );
+
+                    setTimeout(
+                        startActualGame,
+                        200
+                    );
+                }
+            },
+            100
+        );
+}
+
+function startActualGame() {
+    if (gameEnded) {
+        return;
+    }
+
+    $("countdownOverlay")
+        .classList
+        .add("hide");
+
+    $("lobbyScreen")
+        .classList
+        .add("hide");
+
+    $("resultOverlay")
+        .classList
+        .add("hide");
+
+    $("gameScreen")
+        .classList
+        .remove("hide");
+
+    currentRound = 0;
+    placedPieces = 0;
+    gameActive = true;
+    resultSubmitted = false;
+
+    gameStartTime =
+        Date.now();
+
+    clearInterval(
+        timerInterval
+    );
+
+    timerInterval =
+        setInterval(
+            updateTimer,
+            1000
+        );
+
+    updateTimer();
+    loadRound();
+}
+
+function updateTimer() {
+    const seconds =
+        Math.floor(
+            (
+                Date.now() -
+                gameStartTime
+            ) /
+            1000
+        );
+
+    $("timer").textContent =
+        String(
+            Math.floor(
+                seconds / 60
+            )
+        ).padStart(2, "0") +
+        ":" +
+        String(
+            seconds % 60
+        ).padStart(2, "0");
+}
+
+async function updateRoundEntryStatus() {
+    const progressRecord = {
+        player_id:
+            playerId,
+
+        name:
+            playerName,
+
+        current_round:
+            currentRound + 1,
+
+        completed_rounds:
+            currentRound,
+
+        pieces_placed:
+            0,
+
+        game_completed:
+            false
+    };
+
+    if (!cloudMode) {
+        renderLiveScores([
+            progressRecord
+        ]);
+
+        return;
+    }
+
+    try {
+        await databaseRequest(
+            "/jigsaw_players" +
+            "?game_id=eq." +
+            encodeURIComponent(
+                GAME_ID
+            ) +
+            "&player_id=eq." +
+            encodeURIComponent(
+                playerId
+            ),
+            {
+                method:
+                    "PATCH",
+
+                headers: {
+                    Prefer:
+                        "return=minimal"
+                },
+
+                body: {
+                    current_round:
+                        currentRound + 1,
+
+                    completed_rounds:
+                        currentRound,
+
+                    pieces_placed:
+                        0,
+
+                    game_completed:
+                        false,
+
+                    last_seen:
+                        new Date()
+                            .toISOString()
+                }
+            }
+        );
+
+        await refreshLiveScores();
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function updatePlayerProgress() {
+    if (
+        !gameStarted ||
+        gameEnded
+    ) {
+        return;
+    }
+
+    const now =
+        Date.now();
+
+    if (
+        now -
+        lastProgressUpdate <
+        900
+    ) {
+        return;
+    }
+
+    lastProgressUpdate =
+        now;
+
+    const progressRecord = {
+        player_id:
+            playerId,
+
+        name:
+            playerName,
+
+        current_round:
+            currentRound + 1,
+
+        completed_rounds:
+            currentRound,
+
+        pieces_placed:
+            placedPieces,
+
+        game_completed:
+            false
+    };
+
+    if (!cloudMode) {
+        renderLiveScores([
+            progressRecord
+        ]);
+
+        return;
+    }
+
+    try {
+        await databaseRequest(
+            "/jigsaw_players" +
+            "?game_id=eq." +
+            encodeURIComponent(
+                GAME_ID
+            ) +
+            "&player_id=eq." +
+            encodeURIComponent(
+                playerId
+            ),
+            {
+                method:
+                    "PATCH",
+
+                headers: {
+                    Prefer:
+                        "return=minimal"
+                },
+
+                body: {
+                    current_round:
+                        currentRound + 1,
+
+                    completed_rounds:
+                        currentRound,
+
+                    pieces_placed:
+                        placedPieces,
+
+                    game_completed:
+                        false,
+
+                    last_seen:
+                        new Date()
+                            .toISOString()
+                }
+            }
+        );
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function refreshLiveScores() {
+    if (!cloudMode) {
+        renderLiveScores([
+            {
+                player_id:
+                    playerId,
+
+                name:
+                    playerName,
+
+                current_round:
+                    currentRound + 1,
+
+                completed_rounds:
+                    currentRound,
+
+                pieces_placed:
+                    placedPieces,
+
+                game_completed:
+                    false
+            }
+        ]);
+
+        return;
+    }
+
+    try {
+        const records =
+            await databaseRequest(
+                "/jigsaw_players" +
+                "?game_id=eq." +
+                encodeURIComponent(
+                    GAME_ID
+                ) +
+                "&select=player_id,name,current_round," +
+                "completed_rounds,pieces_placed," +
+                "game_completed,joined_at" +
+                "&order=completed_rounds.desc," +
+                "pieces_placed.desc,joined_at.asc"
+            );
+
+        renderLiveScores(
+            records || []
+        );
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+function renderLiveScores(records) {
+    $("scoreCount").textContent =
+        records.length;
+
+    $("scoreList").innerHTML =
+        records
+            .map(
+                function (
+                    player,
+                    index
+                ) {
+                    const completed =
+                        Number(
+                            player
+                                .completed_rounds
+                        ) || 0;
+
+                    const pieces =
+                        Number(
+                            player
+                                .pieces_placed
+                        ) || 0;
+
+                    const displayedRound =
+                        Math.max(
+                            1,
+                            Math.min(
+                                Number(
+                                    player
+                                        .current_round
+                                ) || 1,
+                                5
+                            )
+                        );
+
+                    const finished =
+                        Boolean(
+                            player
+                                .game_completed
+                        ) ||
+                        completed >= 5;
+
+                    const isCurrent =
+                        player.player_id ===
+                        playerId;
+
+                    const detail =
+                        finished
+                            ? "All 5 rounds completed"
+                            : completed +
+                              " of 5 rounds completed • " +
+                              pieces +
+                              " of 20 pieces";
+
+                    return (
+                        '<div class="score-item ' +
+                        (
+                            isCurrent
+                                ? "me"
+                                : ""
+                        ) +
+                        " " +
+                        (
+                            finished
+                                ? "completed"
+                                : ""
+                        ) +
+                        '">' +
+
+                            '<div class="score-rank">' +
+                                (index + 1) +
+                            "</div>" +
+
+                            "<div>" +
+
+                                '<div class="score-name">' +
+                                    escapeHtml(
+                                        player.name
+                                    ) +
+                                    (
+                                        isCurrent
+                                            ? " • You"
+                                            : ""
+                                    ) +
+                                "</div>" +
+
+                                '<div class="score-detail">' +
+                                    detail +
+                                "</div>" +
+
+                            "</div>" +
+
+                            '<div class="score-badge">' +
+                                (
+                                    finished
+                                        ? "Completed"
+                                        : "Round " +
+                                          displayedRound
+                                ) +
+                            "</div>" +
+
+                        "</div>"
+                    );
+                }
+            )
+            .join("");
+}
+
+function generateEdges() {
+    horizontalEdges =
+        Array.from(
+            {
+                length: 3
+            },
+            function () {
+                return Array.from(
+                    {
+                        length: 5
+                    },
+                    function () {
+                        return Math.random() <
+                            0.5
+                            ? -1
+                            : 1;
+                    }
+                );
+            }
+        );
+
+    verticalEdges =
+        Array.from(
+            {
+                length: 4
+            },
+            function () {
+                return Array.from(
+                    {
+                        length: 4
+                    },
+                    function () {
+                        return Math.random() <
+                            0.5
+                            ? -1
+                            : 1;
+                    }
+                );
+            }
+        );
+}
+
+function getEdges(
+    row,
+    column
+) {
+    return {
+        top:
+            row
+                ? -horizontalEdges[
+                    row - 1
+                ][column]
+                : 0,
+
+        bottom:
+            row < 3
+                ? horizontalEdges[
+                    row
+                ][column]
+                : 0,
+
+        left:
+            column
+                ? -verticalEdges[
+                    row
+                ][column - 1]
+                : 0,
+
+        right:
+            column < 4
+                ? verticalEdges[
+                    row
+                ][column]
+                : 0
+    };
+}
+
+function createPuzzlePath(
+    context,
+    x,
+    y,
+    width,
+    height,
+    edges
+) {
+    const neck = 0.18;
+    const tab = 0.32;
+
+    context.beginPath();
+    context.moveTo(x, y);
+
+    context.lineTo(
+        x +
+        width *
+        (0.5 - neck),
+        y
+    );
+
+    if (edges.top) {
+        context.bezierCurveTo(
+            x + width * 0.38,
+            y,
+            x + width * 0.32,
+            y -
+            edges.top *
+            height *
+            tab,
+            x + width * 0.5,
+            y -
+            edges.top *
+            height *
+            tab
+        );
+
+        context.bezierCurveTo(
+            x + width * 0.68,
+            y -
+            edges.top *
+            height *
+            tab,
+            x + width * 0.62,
+            y,
+            x +
+            width *
+            (0.5 + neck),
+            y
+        );
+    }
+
+    context.lineTo(
+        x + width,
+        y
+    );
+
+    context.lineTo(
+        x + width,
+        y +
+        height *
+        (0.5 - neck)
+    );
+
+    if (edges.right) {
+        context.bezierCurveTo(
+            x + width,
+            y + height * 0.38,
+            x +
+            width +
+            edges.right *
+            width *
+            tab,
+            y + height * 0.32,
+            x +
+            width +
+            edges.right *
+            width *
+            tab,
+            y + height * 0.5
+        );
+
+        context.bezierCurveTo(
+            x +
+            width +
+            edges.right *
+            width *
+            tab,
+            y + height * 0.68,
+            x + width,
+            y + height * 0.62,
+            x + width,
+            y +
+            height *
+            (0.5 + neck)
+        );
+    }
+
+    context.lineTo(
+        x + width,
+        y + height
+    );
+
+    context.lineTo(
+        x +
+        width *
+        (0.5 + neck),
+        y + height
+    );
+
+    if (edges.bottom) {
+        context.bezierCurveTo(
+            x + width * 0.62,
+            y + height,
+            x + width * 0.68,
+            y +
+            height +
+            edges.bottom *
+            height *
+            tab,
+            x + width * 0.5,
+            y +
+            height +
+            edges.bottom *
+            height *
+            tab
+        );
+
+        context.bezierCurveTo(
+            x + width * 0.32,
+            y +
+            height +
+            edges.bottom *
+            height *
+            tab,
+            x + width * 0.38,
+            y + height,
+            x +
+            width *
+            (0.5 - neck),
+            y + height
+        );
+    }
+
+    context.lineTo(
+        x,
+        y + height
+    );
+
+    context.lineTo(
+        x,
+        y +
+        height *
+        (0.5 + neck)
+    );
+
+    if (edges.left) {
+        context.bezierCurveTo(
+            x,
+            y + height * 0.62,
+            x -
+            edges.left *
+            width *
+            tab,
+            y + height * 0.68,
+            x -
+            edges.left *
+            width *
+            tab,
+            y + height * 0.5
+        );
+
+        context.bezierCurveTo(
+            x -
+            edges.left *
+            width *
+            tab,
+            y + height * 0.32,
+            x,
+            y + height * 0.38,
+            x,
+            y +
+            height *
+            (0.5 - neck)
+        );
+    }
+
+    context.closePath();
+}
+
+async function loadRound() {
+    if (gameEnded) {
+        return;
+    }
+
+    placedPieces = 0;
+
+    generateEdges();
+
+    $("roundHeading").textContent =
+        "Round " +
+        (currentRound + 1) +
+        " of 5";
+
+    $("puzzleTitle").textContent =
+        PUZZLES[
+            currentRound
+        ].title;
+
+    $("pieceCounter").textContent =
+        "0 / 20";
+
+    $("roundStatus").textContent =
+        "Preview";
+
+    $("overallProgress").style.width =
+        currentRound * 20 +
+        "%";
+
+    $("puzzleStage").innerHTML =
+        "";
+
+    /*
+    Live Status changes immediately when
+    the new round is entered.
+    */
+
+    await updateRoundEntryStatus();
+
+    const image =
+        new Image();
+
+    image.onload =
+        function () {
+            if (gameEnded) {
+                return;
+            }
+
+            const stageWidth =
+                $("puzzleStage")
+                    .clientWidth;
+
+            const stageHeight =
+                $("puzzleStage")
+                    .clientHeight;
+
+            const scale =
+                Math.min(
+                    stageWidth *
+                    0.54 /
+                    image.naturalWidth,
+
+                    stageHeight *
+                    0.62 /
+                    image.naturalHeight
+                );
+
+            const width =
+                Math.round(
+                    image.naturalWidth *
+                    scale
+                );
+
+            const height =
+                Math.round(
+                    image.naturalHeight *
+                    scale
+                );
+
+            puzzleLayout = {
+                left:
+                    (
+                        stageWidth -
+                        width
+                    ) /
+                    2,
+
+                top:
+                    (
+                        stageHeight -
+                        height
+                    ) /
+                    2,
+
+                width:
+                    width,
+
+                height:
+                    height,
+
+                pieceWidth:
+                    width / 5,
+
+                pieceHeight:
+                    height / 4
+            };
+
+            const frame =
+                document.createElement(
+                    "div"
+                );
+
+            frame.className =
+                "frame";
+
+            Object.assign(
+                frame.style,
+                {
+                    left:
+                        puzzleLayout.left +
+                        "px",
+
+                    top:
+                        puzzleLayout.top +
+                        "px",
+
+                    width:
+                        puzzleLayout.width +
+                        "px",
+
+                    height:
+                        puzzleLayout.height +
+                        "px"
+                }
+            );
+
+            $("puzzleStage")
+                .appendChild(
+                    frame
+                );
+
+            const preview =
+                document.createElement(
+                    "div"
+                );
+
+            preview.className =
+                "preview";
+
+            preview.style.backgroundImage =
+                'url("' +
+                PUZZLES[
+                    currentRound
+                ].image +
+                '")';
+
+            Object.assign(
+                preview.style,
+                {
+                    left:
+                        puzzleLayout.left +
+                        "px",
+
+                    top:
+                        puzzleLayout.top +
+                        "px",
+
+                    width:
+                        puzzleLayout.width +
+                        "px",
+
+                    height:
+                        puzzleLayout.height +
+                        "px"
+                }
+            );
+
+            preview.innerHTML =
+                "<b>Study the image for 2 seconds</b>";
+
+            $("puzzleStage")
+                .appendChild(
+                    preview
+                );
+
+            setTimeout(
+                function () {
+                    if (gameEnded) {
+                        return;
+                    }
+
+                    preview.remove();
+
+                    createPieces(
+                        image
+                    );
+
+                    $("roundStatus")
+                        .textContent =
+                        "Arrange the 20 pieces";
+                },
+                2000
+            );
+        };
+
+    image.onerror =
+        function () {
+            showToast(
+                "Image not found: " +
+                PUZZLES[
+                    currentRound
+                ].image
+            );
+        };
+
+    image.src =
+        PUZZLES[
+            currentRound
+        ].image;
+}
+
+function createPieces(image) {
+    const margin =
+        Math.ceil(
+            Math.max(
+                puzzleLayout.pieceWidth,
+                puzzleLayout.pieceHeight
+            ) *
+            0.39
+        );
+
+    const indexes =
+        Array.from(
+            {
+                length: 20
+            },
+            function (
+                _,
+                index
+            ) {
+                return index;
+            }
+        )
+        .sort(
+            function () {
+                return Math.random() -
+                    0.5;
+            }
+        );
+
+    indexes.forEach(
+        function (index) {
+            const column =
+                index % 5;
+
+            const row =
+                Math.floor(
+                    index / 5
+                );
+
+            const edges =
+                getEdges(
+                    row,
+                    column
+                );
+
+            const canvasWidth =
+                Math.ceil(
+                    puzzleLayout.pieceWidth +
+                    margin * 2
+                );
+
+            const canvasHeight =
+                Math.ceil(
+                    puzzleLayout.pieceHeight +
+                    margin * 2
+                );
+
+            const canvas =
+                document.createElement(
+                    "canvas"
+                );
+
+            const ratio =
+                window.devicePixelRatio ||
+                1;
+
+            canvas.width =
+                canvasWidth *
+                ratio;
+
+            canvas.height =
+                canvasHeight *
+                ratio;
+
+            canvas.style.width =
+                canvasWidth +
+                "px";
+
+            canvas.style.height =
+                canvasHeight +
+                "px";
+
+            canvas.className =
+                "piece";
+
+            canvas.dataset.row =
+                row;
+
+            canvas.dataset.column =
+                column;
+
+            canvas.dataset.margin =
+                margin;
+
+            const context =
+                canvas.getContext(
+                    "2d"
+                );
+
+            context.scale(
+                ratio,
+                ratio
+            );
+
+            createPuzzlePath(
+                context,
+                margin,
+                margin,
+                puzzleLayout.pieceWidth,
+                puzzleLayout.pieceHeight,
+                edges
+            );
+
+            context.save();
+            context.clip();
+
+            context.drawImage(
+                image,
+
+                -column *
+                puzzleLayout.pieceWidth +
+                margin,
+
+                -row *
+                puzzleLayout.pieceHeight +
+                margin,
+
+                puzzleLayout.width,
+                puzzleLayout.height
+            );
+
+            const gradient =
+                context
+                    .createLinearGradient(
+                        0,
+                        margin,
+                        0,
+                        margin +
+                        puzzleLayout.pieceHeight
+                    );
+
+            gradient.addColorStop(
+                0,
+                "rgba(255,255,255,0.32)"
+            );
+
+            gradient.addColorStop(
+                0.7,
+                "rgba(0,0,0,0)"
+            );
+
+            gradient.addColorStop(
+                1,
+                "rgba(0,0,0,0.13)"
+            );
+
+            context.fillStyle =
+                gradient;
+
+            context.fillRect(
+                margin -
+                puzzleLayout.pieceWidth,
+
+                margin -
+                puzzleLayout.pieceHeight,
+
+                puzzleLayout.pieceWidth *
+                3,
+
+                puzzleLayout.pieceHeight *
+                3
+            );
+
+            context.restore();
+
+            createPuzzlePath(
+                context,
+                margin,
+                margin + 2,
+                puzzleLayout.pieceWidth,
+                puzzleLayout.pieceHeight,
+                edges
+            );
+
+            context.strokeStyle =
+                "rgba(0,0,0,0.45)";
+
+            context.lineWidth =
+                3;
+
+            context.stroke();
+
+            createPuzzlePath(
+                context,
+                margin,
+                margin - 1,
+                puzzleLayout.pieceWidth,
+                puzzleLayout.pieceHeight,
+                edges
+            );
+
+            context.strokeStyle =
+                "rgba(255,255,255,0.84)";
+
+            context.lineWidth =
+                1.6;
+
+            context.stroke();
+
+            scatterPiece(
+                canvas,
+                canvasWidth,
+                canvasHeight
+            );
+
+            enableDragging(
+                canvas
+            );
+
+            $("puzzleStage")
+                .appendChild(
+                    canvas
+                );
+        }
+    );
+}
+
+function scatterPiece(
+    piece,
+    width,
+    height
+) {
+    let left = 0;
+    let top = 0;
+
+    for (
+        let attempt = 0;
+        attempt < 60;
+        attempt += 1
+    ) {
+        left =
+            Math.random() *
+            Math.max(
+                1,
+                $("puzzleStage")
+                    .clientWidth -
+                width
+            );
+
+        top =
+            Math.random() *
+            Math.max(
+                1,
+                $("puzzleStage")
+                    .clientHeight -
+                height
+            );
+
+        const centerX =
+            left +
+            width / 2;
+
+        const centerY =
+            top +
+            height / 2;
+
+        const insideTarget =
+            centerX >
+                puzzleLayout.left &&
+            centerX <
+                puzzleLayout.left +
+                puzzleLayout.width &&
+            centerY >
+                puzzleLayout.top &&
+            centerY <
+                puzzleLayout.top +
+                puzzleLayout.height;
+
+        if (!insideTarget) {
+            break;
+        }
+    }
+
+    piece.style.left =
+        left +
+        "px";
+
+    piece.style.top =
+        top +
+        "px";
+}
+
+function enableDragging(piece) {
+    let offsetX = 0;
+    let offsetY = 0;
+
+    piece.onpointerdown =
+        function (event) {
+            if (
+                piece.classList
+                    .contains(
+                        "locked"
+                    ) ||
+                !gameActive ||
+                gameEnded
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+
+            piece.setPointerCapture(
+                event.pointerId
+            );
+
+            const rectangle =
+                piece
+                    .getBoundingClientRect();
+
+            offsetX =
+                event.clientX -
+                rectangle.left;
+
+            offsetY =
+                event.clientY -
+                rectangle.top;
+
+            piece.style.zIndex =
+                200;
+        };
+
+    piece.onpointermove =
+        function (event) {
+            if (
+                !piece
+                    .hasPointerCapture(
+                        event.pointerId
+                    )
+            ) {
+                return;
+            }
+
+            const stageRectangle =
+                $("puzzleStage")
+                    .getBoundingClientRect();
+
+            piece.style.left =
+                Math.max(
+                    0,
+                    Math.min(
+                        stageRectangle.width -
+                        piece.offsetWidth,
+
+                        event.clientX -
+                        stageRectangle.left -
+                        offsetX
+                    )
+                ) +
+                "px";
+
+            piece.style.top =
+                Math.max(
+                    0,
+                    Math.min(
+                        stageRectangle.height -
+                        piece.offsetHeight,
+
+                        event.clientY -
+                        stageRectangle.top -
+                        offsetY
+                    )
+                ) +
+                "px";
+        };
+
+    piece.onpointerup =
+        function (event) {
+            if (
+                !piece
+                    .hasPointerCapture(
+                        event.pointerId
+                    )
+            ) {
+                return;
+            }
+
+            piece.releasePointerCapture(
+                event.pointerId
+            );
+
+            piece.style.zIndex =
+                10;
+
+            attemptSnap(
+                piece
+            );
+        };
+}
+
+function attemptSnap(piece) {
+    if (
+        gameEnded ||
+        !gameActive
+    ) {
+        return;
+    }
+
+    const row =
+        Number(
+            piece.dataset.row
+        );
+
+    const column =
+        Number(
+            piece.dataset.column
+        );
+
+    const margin =
+        Number(
+            piece.dataset.margin
+        );
+
+    const correctLeft =
+        puzzleLayout.left +
+        column *
+        puzzleLayout.pieceWidth -
+        margin;
+
+    const correctTop =
+        puzzleLayout.top +
+        row *
+        puzzleLayout.pieceHeight -
+        margin;
+
+    const distance =
+        Math.hypot(
+            parseFloat(
+                piece.style.left
+            ) -
+            correctLeft,
+
+            parseFloat(
+                piece.style.top
+            ) -
+            correctTop
+        );
+
+    const snapDistance =
+        Math.max(
+            puzzleLayout.pieceWidth,
+            puzzleLayout.pieceHeight
+        ) *
+        0.46;
+
+    if (
+        distance <=
+        snapDistance
+    ) {
+        piece.style.left =
+            correctLeft +
+            "px";
+
+        piece.style.top =
+            correctTop +
+            "px";
+
+        piece.classList.add(
+            "locked"
+        );
+
+        playMatchSound();
+
+        placedPieces += 1;
+
+        $("pieceCounter").textContent =
+            placedPieces +
+            " / 20";
+
+        $("overallProgress").style.width =
+            (
+                (
+                    currentRound +
+                    placedPieces / 20
+                ) /
+                5 *
+                100
+            ) +
+            "%";
+
+        updatePlayerProgress();
+        refreshLiveScores();
+
+        if (
+            placedPieces === 20
+        ) {
+            completeRound();
+        }
+    }
+}
+
+async function completeRound() {
+    if (gameEnded) {
+        return;
+    }
+
+    $("roundStatus").innerHTML =
+        '<b style="color:#16a34a">' +
+        "✓ Round complete" +
+        "</b>";
+
+    showToast(
+        "Round " +
+        (currentRound + 1) +
+        " completed!"
+    );
+
+    const completedRecord = {
+        current_round:
+            currentRound + 1,
+
+        completed_rounds:
+            currentRound + 1,
+
+        pieces_placed:
+            20,
+
+        game_completed:
+            currentRound === 4,
+
+        last_seen:
+            new Date()
+                .toISOString()
+    };
+
+    if (!cloudMode) {
+        renderLiveScores([
+            {
+                player_id:
+                    playerId,
+
+                name:
+                    playerName,
+
+                ...completedRecord
+            }
+        ]);
+
+    } else {
+        try {
+            await databaseRequest(
+                "/jigsaw_players" +
+                "?game_id=eq." +
+                encodeURIComponent(
+                    GAME_ID
+                ) +
+                "&player_id=eq." +
+                encodeURIComponent(
+                    playerId
+                ),
+                {
+                    method:
+                        "PATCH",
+
+                    headers: {
+                        Prefer:
+                            "return=minimal"
+                    },
+
+                    body:
+                        completedRecord
+                }
+            );
+
+            await refreshLiveScores();
+
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    if (
+        currentRound < 4
+    ) {
+        setTimeout(
+            async function () {
+                if (gameEnded) {
+                    return;
+                }
+
+                currentRound += 1;
+
+                await loadRound();
+            },
+            1000
+        );
+
+    } else {
+        await finishGame();
+    }
+}
+
+async function finishGame() {
+    if (
+        resultSubmitted ||
+        gameEnded
+    ) {
+        return;
+    }
+
+    resultSubmitted = true;
+    gameActive = false;
+
+    clearInterval(
+        timerInterval
+    );
+
+    const elapsedSeconds =
+        Math.floor(
+            (
+                Date.now() -
+                gameStartTime
+            ) /
+            1000
+        );
+
+    if (!cloudMode) {
+        showWaitingForWinners([
+            {
+                name:
+                    playerName,
+
+                elapsed_seconds:
+                    elapsedSeconds
+            }
+        ]);
+
+        return;
+    }
+
+    try {
+        await databaseRequest(
+            "/jigsaw_players" +
+            "?game_id=eq." +
+            encodeURIComponent(
+                GAME_ID
+            ) +
+            "&player_id=eq." +
+            encodeURIComponent(
+                playerId
+            ),
+            {
+                method:
+                    "PATCH",
+
+                headers: {
+                    Prefer:
+                        "return=minimal"
+                },
+
+                body: {
+                    current_round:
+                        5,
+
+                    completed_rounds:
+                        5,
+
+                    pieces_placed:
+                        20,
+
+                    game_completed:
+                        true,
+
+                    last_seen:
+                        new Date()
+                            .toISOString()
+                }
+            }
+        );
+
+        await databaseRequest(
+            "/rpc/submit_jigsaw_finish",
+            {
+                method:
+                    "POST",
+
+                body: {
+                    p_game_id:
+                        GAME_ID,
+
+                    p_player_id:
+                        playerId,
+
+                    p_player_name:
+                        playerName,
+
+                    p_elapsed_seconds:
+                        elapsedSeconds
+                }
+            }
+        );
+
+        await checkWinnerStatus();
+
+    } catch (error) {
+        resultSubmitted = false;
+        gameActive = true;
+
+        showToast(
+            "Unable to submit result"
+        );
+    }
+}
+
+async function getWinners() {
+    if (!cloudMode) {
+        return [];
+    }
+
+    try {
+        return (
+            await databaseRequest(
+                "/jigsaw_winners" +
+                "?game_id=eq." +
+                encodeURIComponent(
+                    GAME_ID
+                ) +
+                "&select=*" +
+                "&order=place.asc" +
+                "&limit=3"
+            )
+        ) || [];
+
+    } catch (error) {
+        return [];
+    }
+}
+
+async function checkWinnerStatus() {
+    if (
+        !cloudMode ||
+        gameEnded
+    ) {
+        return;
+    }
+
+    const winners =
+        await getWinners();
+
+    if (
+        winners.length >= 3
+    ) {
+        stopGameForEveryone(
+            winners
+        );
+
+    } else if (
+        resultSubmitted
+    ) {
+        showWaitingForWinners(
+            winners
+        );
+    }
+}
+
+function showWaitingForWinners(
+    winners
+) {
+    $("resultMessage").textContent =
+        "You completed all five puzzles. Waiting for the remaining top finishers...";
+
+    $("gameEndedMessage").textContent =
+        winners.length +
+        " of 3 winner positions have been filled.";
+
+    renderWinners(
+        winners
+    );
+
+    $("gameScreen").classList.add(
+        "hide"
+    );
+
+    $("resultOverlay").classList.remove(
+        "hide"
+    );
+}
+
+async function stopGameForEveryone(
+    winners
+) {
+    if (gameEnded) {
+        return;
+    }
+
+    gameEnded = true;
+    gameActive = false;
+
+    clearInterval(
+        timerInterval
+    );
+
+    winners =
+        winners ||
+        await getWinners();
+
+    $("resultMessage").textContent =
+        "Congratulations to the top three winners!";
+
+    $("gameEndedMessage").textContent =
+        "The game has ended for all players.";
+
+    renderWinners(
+        winners
+    );
+
+    [
+        "loginScreen",
+        "lobbyScreen",
+        "gameScreen",
+        "countdownOverlay"
+    ].forEach(
+        function (id) {
+            $(id).classList.add(
+                "hide"
+            );
+        }
+    );
+
+    $("scorePanel").classList.add(
+        "hide"
+    );
+
+    $("resultOverlay").classList.remove(
+        "hide"
+    );
+}
+
+function renderWinners(winners) {
+    const medals = [
+        "🥇",
+        "🥈",
+        "🥉"
+    ];
+
+    const positions = [
+        "First Place",
+        "Second Place",
+        "Third Place"
+    ];
+
+    $("winnerList").innerHTML =
+        winners
+            .slice(0, 3)
+            .map(
+                function (
+                    winner,
+                    index
+                ) {
+                    return (
+                        '<div class="winner-item">' +
+
+                            '<div style="font-size:30px">' +
+                                medals[index] +
+                            "</div>" +
+
+                            "<div>" +
+
+                                "<b>" +
+                                    escapeHtml(
+                                        winner.name
+                                    ) +
+                                "</b>" +
+
+                                '<div class="sub">' +
+                                    positions[index] +
+                                "</div>" +
+
+                            "</div>" +
+
+                            "<b>" +
+                                formatTime(
+                                    Number(
+                                        winner
+                                            .elapsed_seconds
+                                    ) || 0
+                                ) +
+                            "</b>" +
+
+                        "</div>"
+                    );
+                }
+            )
+            .join("");
+}
+
+function formatTime(seconds) {
+    return (
+        String(
+            Math.floor(
+                seconds / 60
+            )
+        ).padStart(2, "0") +
+        ":" +
+        String(
+            seconds % 60
+        ).padStart(2, "0")
+    );
+}
+
+window.addEventListener(
+    "beforeunload",
+    function () {
+        clearInterval(
+            timerInterval
+        );
+
+        clearInterval(
+            lobbyInterval
+        );
+
+        clearInterval(
+            syncInterval
+        );
+    }
+);
+</script>
+
+</body>
+</html>
